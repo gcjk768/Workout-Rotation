@@ -324,19 +324,19 @@ async def test_what_i_did_for_a_code_bug(app, claude, clock):
 
 async def test_repair_alerts_are_mirrored_to_the_alert_chat(env, clock, claude):
     tg = FakeTelegram()
-    cfg = bot.Config.from_env({**env, "REPAIR_ALERT_CHAT": "<TELEGRAM_CHAT_ID>/2930"})
+    cfg = bot.Config.from_env({**env, "REPAIR_ALERT_CHAT": "-1009999744966/2930"})
     app = bot.build_application(cfg, request=tg, concurrent=False)
     await app.initialize()
     try:
         claude.enqueue(remedy(diagnosis="A bug.", code_fix="Guard it."))
         await bot.on_error(None, ctx(app, failing()))
-        mirror = [p for p in tg.sent() if int(p["chat_id"]) == <TELEGRAM_CHAT_ID>]
+        mirror = [p for p in tg.sent() if int(p["chat_id"]) == -1009999744966]
         assert len(mirror) == 1 and int(mirror[0]["message_thread_id"]) == 2930
         assert mirror[0]["text"].startswith("🏋️ <b>gym-coach-bot</b>\n\n🛠 <b>SELF REPAIR</b>")
         assert "<b>What Claude found</b> · A bug." in mirror[0]["text"] and "Guard it." in mirror[0]["text"]
         assert check_message({"text": mirror[0]["text"], "parse_mode": "HTML"}) is None
         assert any(int(p["chat_id"]) == OWNER and "SELF REPAIR" in p["text"] for p in tg.sent())
-        tg.blocked_chats.add(<TELEGRAM_CHAT_ID>)  # a failed mirror must not break anything
+        tg.blocked_chats.add(-1009999744966)  # a failed mirror must not break anything
         claude.enqueue(remedy(diagnosis="Another."))
         await bot.on_error(None, ctx(app, ValueError("other")))
     finally:
