@@ -246,7 +246,7 @@ def public_holiday(country: str, day: date) -> str | None:
 
 
 def parse_chat(value: str | None, name: str = "REPAIR_ALERT_CHAT") -> tuple[int, int | None] | None:
-    """'<TELEGRAM_CHAT_ID>/2930' (or ':2930') is a group topic; a bare ID is a whole chat."""
+    """'-1009999238167/2930' (or ':2930') is a group topic; a bare ID is a whole chat."""
     value = _clean(value)
     if not value:
         return None
@@ -254,7 +254,7 @@ def parse_chat(value: str | None, name: str = "REPAIR_ALERT_CHAT") -> tuple[int,
     try:
         return int(chat), int(topic) if topic else None
     except ValueError as exc:
-        raise ConfigError(f"{name} must look like <TELEGRAM_CHAT_ID>/2930") from exc
+        raise ConfigError(f"{name} must look like -1009999238167/2930") from exc
 
 
 def monday_of(day: date) -> date:
